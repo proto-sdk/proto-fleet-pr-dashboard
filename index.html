@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Proto Fleet PR Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f6f8fa;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .block-logo {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+        .app-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #24292e;
+            margin: 0;
+        }
+        .controls-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .token-input {
+            width: 300px;
+            padding: 8px 12px;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .token-input:focus {
+            outline: none;
+            border-color: #0366d6;
+            box-shadow: 0 0 0 3px rgba(3, 102, 214, 0.1);
+        }
+        .refresh-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .refresh-button {
+            padding: 8px 16px;
+            background-color: #2ea44f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+        .refresh-button:hover {
+            background-color: #2c974b;
+        }
+        .refresh-button.refreshing {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        #refresh-timer {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+            color: #586069;
+            font-size: 12px;
+            background: #f6f8fa;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .filter-section {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .pr-stats {
+            margin-left: auto;
+            padding: 8px 12px;
+            background-color: #f6f8fa;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #586069;
+            display: flex;
+            gap: 15px;
+        }
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .stat-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .stat-open { background-color: #2ea44f; }
+        .stat-closed { background-color: #cb2431; }
+        .stat-merged { background-color: #6f42c1; }
+        .filter-input {
+            padding: 8px 12px;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            width: 200px;
+            font-size: 14px;
+        }
+        .filter-input:focus {
+            outline: none;
+            border-color: #0366d6;
+            box-shadow: 0 0 0 3px rgba(3, 102, 214, 0.1);
+        }
+        .pr-card {
+            background-color: white;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: box-shadow 0.2s;
+        }
+        .pr-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .pr-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+        .pr-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+            flex: 1;
+        }
+        .pr-title a {
+            color: #0366d6;
+            text-decoration: none;
+        }
+        .pr-title a:hover {
+            text-decoration: underline;
+        }
+        .pr-meta {
+            color: #586069;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        .pr-labels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .pr-label {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .pr-status-label {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+            margin-left: 8px;
+        }
+        .status-open {
+            background-color: #2ea44f;
+        }
+        .status-closed {
+            background-color: #cb2431;
+        }
+        .status-merged {
+            background-color: #6f42c1;
+        }
+        .loading, .error {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .loading {
+            color: #586069;
+        }
+        .error {
+            color: #cb2431;
+        }
+        .debug-info {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f1f8ff;
+            border: 1px solid #c8e1ff;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+            font-size: 12px;
+        }
+        .token-expired {
+            color: #cb2431;
+            font-size: 12px;
+            background: #ffeaea;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .refresh-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+        }
+        .refreshing .refresh-icon {
+            animation: spin 1s linear infinite;
+        }
+        
+        /* Scrollbar styling for webkit browsers */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-section">
+                <img src="assets/images/block_logo.png" alt="Block Logo" class="block-logo">
+                <h1 class="app-title">Proto Fleet PR Dashboard</h1>
+            </div>
+            <div class="controls-section">
+                <input type="password" id="token" class="token-input" placeholder="Enter GitHub token">
+                <div class="refresh-info">
+                    <button onclick="manualRefresh()" class="refresh-button">
+                        <svg class="refresh-icon" viewBox="0 0 16 16" fill="currentColor">
+                            <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+                            <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
+                        </svg>
+                        Refresh
+                    </button>
+                    <span id="refresh-timer">15:00</span>
+                </div>
+                <span id="token-expiration" class="token-expired"></span>
+            </div>
+        </div>
+        
+        <div class="filter-section">
+            <input type="text" id="author-filter" class="filter-input" placeholder="Filter by author" onkeyup="filterAndDisplayPRs()">
+            <input type="text" id="title-filter" class="filter-input" placeholder="Filter by title" onkeyup="filterAndDisplayPRs()">
+            <select id="status-filter" class="filter-input" onchange="filterAndDisplayPRs()">
+                <option value="all">All PRs</option>
+                <option value="open">Open</option>
+                <option value="closed">Closed</option>
+                <option value="merged">Merged</option>
+            </select>
+            
+            <div id="pr-stats" class="pr-stats">
+                <div class="stat-item">
+                    <div class="stat-dot stat-open"></div>
+                    <span id="open-percentage">Open: 0%</span>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-dot stat-closed"></div>
+                    <span id="closed-percentage">Closed: 0%</span>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-dot stat-merged"></div>
+                    <span id="merged-percentage">Merged: 0%</span>
+                </div>
+            </div>
+        </div>
+        
+        <div id="pr-list"></div>
+        <div id="debug-info" class="debug-info"></div>
+    </div>
+
+    <script>
+        let allPRs = [];
+        let refreshInterval;
+        let refreshTimeout;
+        const REFRESH_INTERVAL = 15 * 60 * 1000; // 15 minutes in milliseconds
+
+        // Load token and start refresh cycle when page loads
+        window.onload = function() {
+            const savedToken = localStorage.getItem('githubToken');
+            if (savedToken) {
+                document.getElementById('token').value = savedToken;
+                checkTokenExpiration();
+                fetchPRs();
+            }
+            startRefreshTimer();
+        };
+
+        function startRefreshTimer() {
+            if (refreshInterval) clearInterval(refreshInterval);
+            if (refreshTimeout) clearTimeout(refreshTimeout);
+
+            let timeLeft = REFRESH_INTERVAL;
+            updateRefreshTimer(timeLeft);
+
+            refreshInterval = setInterval(() => {
+                timeLeft -= 1000;
+                if (timeLeft <= 0) {
+                    autoRefresh();
+                } else {
+                    updateRefreshTimer(timeLeft);
+                }
+            }, 1000);
+
+            refreshTimeout = setTimeout(() => {
+                autoRefresh();
+            }, REFRESH_INTERVAL);
+        }
+
+        function updateRefreshTimer(timeLeft) {
+            const minutes = Math.floor(timeLeft / 60000);
+            const seconds = Math.floor((timeLeft % 60000) / 1000);
+            const timerElement = document.getElementById('refresh-timer');
+            if (timerElement) {
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        async function autoRefresh() {
+            const token = document.getElementById('token').value.trim();
+            if (token) {
+                await fetchPRs();
+            }
+            startRefreshTimer();
+        }
+
+        async function manualRefresh() {
+            const refreshButton = document.querySelector('.refresh-button');
+            if (refreshButton) {
+                refreshButton.classList.add('refreshing');
+            }
+            await fetchPRs();
+            if (refreshButton) {
+                refreshButton.classList.remove('refreshing');
+            }
+            startRefreshTimer();
+        }
+
+        function checkTokenExpiration() {
+            const token = document.getElementById('token').value.trim();
+            const expirationElement = document.getElementById('token-expiration');
+            
+            if (!token) {
+                expirationElement.textContent = '';
+                expirationElement.style.display = 'none';
+                return;
+            }
+
+            try {
+                const tokenParts = token.split('.');
+                if (tokenParts.length === 3) {
+                    const payload = JSON.parse(atob(tokenParts[1]));
+                    if (payload.exp) {
+                        const expirationDate = new Date(payload.exp * 1000);
+                        const now = new Date();
+                        
+                        if (expirationDate < now) {
+                            expirationElement.textContent = 'Token expired';
+                            expirationElement.style.display = 'block';
+                        } else {
+                            const daysUntilExpiration = Math.ceil((expirationDate - now) / (1000 * 60 * 60 * 24));
+                            expirationElement.textContent = `Expires in ${daysUntilExpiration} days`;
+                            expirationElement.style.display = 'block';
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Error checking token expiration:', e);
+            }
+        }
+
+        function showDebugInfo(data) {
+            const debugInfo = document.getElementById('debug-info');
+            debugInfo.textContent = JSON.stringify(data, null, 2);
+            debugInfo.style.display = 'block';
+        }
+
+        function updatePRStats() {
+            if (allPRs.length === 0) {
+                document.getElementById('open-percentage').textContent = 'Open: 0%';
+                document.getElementById('closed-percentage').textContent = 'Closed: 0%';
+                document.getElementById('merged-percentage').textContent = 'Merged: 0%';
+                return;
+            }
+
+            const openPRs = allPRs.filter(pr => !pr.closed_at).length;
+            const closedPRs = allPRs.filter(pr => pr.closed_at && !pr.merged_at).length;
+            const mergedPRs = allPRs.filter(pr => pr.merged_at).length;
+            const total = allPRs.length;
+
+            const openPercentage = Math.round((openPRs / total) * 100);
+            const closedPercentage = Math.round((closedPRs / total) * 100);
+            const mergedPercentage = Math.round((mergedPRs / total) * 100);
+
+            document.getElementById('open-percentage').textContent = `Open: ${openPercentage}%`;
+            document.getElementById('closed-percentage').textContent = `Closed: ${closedPercentage}%`;
+            document.getElementById('merged-percentage').textContent = `Merged: ${mergedPercentage}%`;
+        }
+
+        function filterAndDisplayPRs() {
+            const authorFilter = document.getElementById('author-filter').value.toLowerCase();
+            const titleFilter = document.getElementById('title-filter').value.toLowerCase();
+            const statusFilter = document.getElementById('status-filter').value;
+
+            const filteredPRs = allPRs.filter(pr => {
+                const matchesAuthor = pr.user.login.toLowerCase().includes(authorFilter);
+                const matchesTitle = pr.title.toLowerCase().includes(titleFilter);
+                
+                let matchesStatus = true;
+                if (statusFilter === 'open') {
+                    matchesStatus = !pr.closed_at;
+                } else if (statusFilter === 'closed') {
+                    matchesStatus = pr.closed_at && !pr.merged_at;
+                } else if (statusFilter === 'merged') {
+                    matchesStatus = pr.merged_at;
+                }
+
+                return matchesAuthor && matchesTitle && matchesStatus;
+            });
+
+            displayPRs(filteredPRs);
+        }
+
+        function displayPRs(prs) {
+            const prList = document.getElementById('pr-list');
+            
+            if (prs.length === 0) {
+                prList.innerHTML = '<div class="loading">No pull requests found</div>';
+                return;
+            }
+
+            prList.innerHTML = prs.map(pr => {
+                const createdDate = new Date(pr.created_at).toLocaleDateString();
+                const updatedDate = new Date(pr.updated_at).toLocaleDateString();
+                
+                let status = 'Open';
+                let statusClass = 'status-open';
+                
+                if (pr.merged_at) {
+                    status = 'Merged';
+                    statusClass = 'status-merged';
+                } else if (pr.closed_at) {
+                    status = 'Closed';
+                    statusClass = 'status-closed';
+                }
+
+                const labels = pr.labels.map(label => {
+                    const textColor = getContrastColor(label.color);
+                    return `<span class="pr-label" style="background-color: #${label.color}; color: ${textColor}">
+                        ${label.name}
+                    </span>`;
+                }).join('');
+
+                return `
+                    <div class="pr-card">
+                        <div class="pr-header">
+                            <h3 class="pr-title">
+                                <a href="${pr.html_url}" target="_blank">${pr.title}</a>
+                            </h3>
+                            <span class="pr-status-label ${statusClass}">${status}</span>
+                        </div>
+                        <div class="pr-meta">
+                            by ${pr.user.login} • Created: ${createdDate} • Updated: ${updatedDate}
+                        </div>
+                        <div class="pr-labels">
+                            ${labels}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getContrastColor(hexcolor) {
+            const r = parseInt(hexcolor.substr(0, 2), 16);
+            const g = parseInt(hexcolor.substr(2, 2), 16);
+            const b = parseInt(hexcolor.substr(4, 2), 16);
+            
+            const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+            return brightness > 128 ? '#000000' : '#ffffff';
+        }
+
+        async function fetchPRs() {
+            const token = document.getElementById('token').value.trim();
+            const prList = document.getElementById('pr-list');
+            const debugInfo = document.getElementById('debug-info');
+            debugInfo.style.display = 'none';
+
+            if (!token) {
+                prList.innerHTML = '<div class="error">Please enter a GitHub token</div>';
+                return;
+            }
+
+            localStorage.setItem('githubToken', token);
+            checkTokenExpiration();
+
+            prList.innerHTML = '<div class="loading">Loading pull requests...</div>';
+
+            try {
+                const response = await fetch('https://api.github.com/repos/btc-mining/proto-fleet/pulls?state=all&base=main&sort=updated&direction=desc&per_page=100', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    },
+                    cache: 'no-store'
+                });
+
+                const responseData = await response.text();
+                let jsonData;
+                
+                try {
+                    jsonData = JSON.parse(responseData);
+                } catch (e) {
+                    showDebugInfo({
+                        status: response.status,
+                        statusText: response.statusText,
+                        headers: Object.fromEntries(response.headers.entries()),
+                        body: responseData
+                    });
+                    throw new Error('Failed to parse response data');
+                }
+
+                if (!response.ok) {
+                    showDebugInfo({
+                        status: response.status,
+                        statusText: response.statusText,
+                        error: jsonData
+                    });
+                    throw new Error(`GitHub API Error: ${response.status} ${response.statusText}`);
+                }
+
+                allPRs = jsonData;
+                updatePRStats();
+                filterAndDisplayPRs();
+            } catch (error) {
+                prList.innerHTML = `<div class="error">Error: ${error.message}</div>';
+            }
+        }
+    </script>
+</body>
+</html>
