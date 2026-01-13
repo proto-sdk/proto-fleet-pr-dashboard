@@ -76,6 +76,32 @@ This will create a `.app` file in the `dist` folder that can be distributed and 
 - **Refresh Rate**: 15 minutes
 - **Max PRs**: 100 (GitHub API limit)
 
+## Development
+
+### Project Structure
+```
+proto-fleet-pr-dashboard/
+├── main.js           # Electron main process
+├── renderer.js       # Frontend logic and API calls
+├── index.html        # Main UI layout
+├── styles.css        # Proto-branded styling
+├── package.json      # Dependencies and scripts
+└── README.md         # Documentation
+```
+
+### Development Workflow
+1. Clone the repository
+2. Install dependencies: `npm install`
+3. Start development server: `npm start`
+4. Make changes and test locally
+5. Build for distribution: `npm run dist`
+
+### Contributing
+- Follow the existing code style
+- Test all changes thoroughly before submitting PRs
+- Update documentation for new features
+- Ensure Proto branding consistency
+
 ## Security
 
 - GitHub tokens are stored locally using Electron's localStorage
